@@ -1,10 +1,14 @@
 import math
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 import cv2
 from scipy.io.wavfile import write
+from moviepy import VideoFileClip, AudioFileClip
+from tqdm import tqdm
 
-
+VIDEO_PATH = "input_assets/Bad_Apple.mp4"
+AUDIO_PATH = "input_assets/audio.wav"
 
 
 def extract_sound_from_fft(fft_2d, sample_rate=44100, video_fps=30):
@@ -161,7 +165,7 @@ def fft_decode(compressed_fft):
 
     return compressed_img
 
-def add_audio_to_video(video_filename, audio_filename, output_filename):
+def add_audio_to_video(video_filename, audio_filename, output_filename='output/with_audio.mp4'):
     """
     Add audio to a video file using moviepy.
     
@@ -181,7 +185,7 @@ def add_audio_to_video(video_filename, audio_filename, output_filename):
     video_with_audio.write_videofile(output_filename, codec='libx264', audio_codec='aac')
 
 
-def video_compress(video_path, output_filename, fps, sample_rate=44100):
+def video_compress(video_path, fps, output_filename='output/compressed.mp4', sample_rate=44100):
     # split the video into frames and put it into a list
     input_video_frames = video_to_frames(video_path)
 
@@ -197,10 +201,7 @@ def video_compress(video_path, output_filename, fps, sample_rate=44100):
     audio_signal = []
 
     # compress all video frames
-    for i, frame in enumerate(input_video_frames):
-        # count progress
-        print(i / frame_count * 100, "%")
-
+    for i, frame in enumerate(tqdm(input_video_frames, desc='compressing frames')):
         # time step generator (0.01 - 0.5)
         dT = 0.1
         t = i * dT
@@ -246,15 +247,14 @@ def video_compress(video_path, output_filename, fps, sample_rate=44100):
 
     # save the audio as 16bit wav
     audio_signal = np.array(audio_signal, dtype=np.int16)
-    write('audio.wav', sample_rate, audio_signal)
+    write('output/audio.wav', sample_rate, audio_signal)
 
 
+def main():
+    os.makedirs('output', exist_ok=True)
+    video_compress(VIDEO_PATH, fps=20)
 
-video_path = "2Dfft/small_kabootar.mp4"
-audio_path = "audio.wav"
+    # add_audio_to_video(VIDEO_PATH, AUDIO_PATH)
 
-# video_compress(video_path, output_filename="result.mp4", fps=20)
-
-# add_audio_to_video(video_path, audio_path, output_path="result_a.mp4")
-
-
+if __name__ == '__main__':
+    main()

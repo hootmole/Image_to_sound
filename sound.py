@@ -1,7 +1,11 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import cv2
+import os
 from scipy.io.wavfile import write
+
+IMG_PATH = 'input_assets/bird.png'
+# IMG_PATH = 'input_assets/QR_code.png'
 
 def get_fft_image(image_path):
     # Load the original image in grayscale
@@ -69,7 +73,7 @@ def extract_sound_from_fft(fft_2d, sample_rate=44100, video_fps=30):
     return audio_signal
 
 # Load the FFT image
-fft_image = get_fft_image("2Dfft/kaboot.jpg")
+fft_image = get_fft_image(IMG_PATH)
 
 # Calculate the mean column frequencies from the FFT image
 mean_column_frequencies = (np.mean(fft_image, axis=0))
@@ -108,4 +112,5 @@ audio_signal = np.array(audio_signal, dtype=np.int16)
 
 # Save the audio as a .wav file
 sample_rate = 44100
-write('audio1.wav', sample_rate, audio_signal)
+os.makedirs('output', exist_ok=True)
+write('output/audio1.wav', sample_rate, audio_signal)
